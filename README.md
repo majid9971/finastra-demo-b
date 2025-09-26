@@ -1,1 +1,3 @@
-# movie-app-backend-mongo
+npm install
+
+node server.js
