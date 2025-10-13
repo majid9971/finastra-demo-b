@@ -1,19 +1,18 @@
-FROM node:22-slim
+# Use Node.js base image
+FROM node:20-alpine
 
 # Set working directory
 WORKDIR /app
 
-# Copy package files
+# Copy package files & install dependencies
 COPY package*.json ./
-
-# Install dependencies (omit dev dependencies for prod)
-RUN npm install --omit=dev
+RUN npm install
 
 # Copy source code
 COPY . .
 
-# Expose port
+# Expose backend port
 EXPOSE 5000
 
-# Start the backend
+# Start the server
 CMD ["node", "server.js"]
