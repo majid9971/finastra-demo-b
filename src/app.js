@@ -13,7 +13,7 @@ app.use(cors());
 app.use('/api/movies', movieRoutes);
 
 app.get('/', (req, res) => {
-  res.send('🎬 Welcome to the Movie API!');
+  res.send('ðŸŽ¬ Welcome to the Movie API!');
 });
 
 // Only connect DB if NOT testing

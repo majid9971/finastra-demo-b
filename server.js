@@ -1,7 +1,8 @@
 const app = require('./src/app');
 
 const PORT = process.env.PORT || 5000;
+const HOST = "0.0.0.0"; // listen on all interfaces
 
-app.listen(PORT, () => {
-  console.log(`ðŸš€ Server running on port ${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`? Backend running inside container on ${HOST}:${PORT}`);
 });
