@@ -1,29 +1,26 @@
 pipeline {
     agent any
 
-    environment {
-        // Force UTF-8 to handle emoji tests
-        LANG = "en_US.UTF-8"
-        LC_ALL = "en_US.UTF-8"
-    }
-
     stages {
         stage('Checkout') {
             steps {
+                echo '📦 Checking out code...'
                 checkout scm
             }
         }
 
         stage('Set Environment Variables') {
             steps {
+                echo '🔐 Loading environment variables from Jenkins secrets...'
                 withCredentials([
                     string(credentialsId: 'PORT', variable: 'PORT'),
                     string(credentialsId: 'MONGO_URI', variable: 'MONGO_URI')
                 ]) {
-                    sh '''
+                    // Export variables for runtime
+                    sh """
                     echo "PORT=${PORT}" >> .env
                     echo "MONGO_URI=${MONGO_URI}" >> .env
-                    '''
+                    """
                     echo "✅ .env file created (values hidden)"
                 }
             }
@@ -32,25 +29,25 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo '📥 Installing npm dependencies...'
-                sh 'npm install'
+                sh 'npm ci || npm install'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo '🏗️ Building application...'
+                sh 'npm run build'
             }
         }
 
         stage('Test & Coverage') {
             steps {
                 echo '🧪 Running tests with coverage...'
-                script {
-                    // Run tests but don’t fail pipeline on test failures
-                    try {
-                        sh 'npm test -- --coverage'
-                    } catch (err) {
-                        echo "⚠️ Some tests failed, continuing to publish coverage..."
-                    }
-                }
+                sh 'npm test -- --coverage'
             }
             post {
                 always {
-                    // Publish coverage report even if some tests failed
+                    junit '**/test-results/*.xml' // Optional: if using jest-junit or other reporters
                     publishHTML(target: [
                         allowMissing: true,
                         keepAll: true,
@@ -61,13 +58,18 @@ pipeline {
                 }
             }
         }
+
+        stage('Clean Up') {
+            steps {
+                echo '🧹 Cleaning up workspace...'
+                deleteDir() // Deletes all files in the workspace
+            }
+        }
     }
 
     post {
         always {
-            echo '🧹 Cleaning workspace...'
-            deleteDir()
-            echo '✅ Pipeline finished and workspace cleaned.'
+            echo '✅ Pipeline completed. Workspace cleaned.'
         }
     }
 }
